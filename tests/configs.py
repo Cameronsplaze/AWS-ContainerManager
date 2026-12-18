@@ -140,6 +140,7 @@ LEAF_MINIMAL = ConfigInfo(
                 'ShouldStop': bool,
             },
             'MinutesWithoutConnections': Duration,
+            'DatapointsToAlarm': None,
         },
         'Dashboard': {
             'Enabled': bool,
@@ -333,6 +334,41 @@ LEAF_MIX_CIDR_ALLOWED_PORTS = LEAF_EC2_CIDR_ALLOWED.copy(
     },
 )
 
+LEAF_WATCHDOG_DATAPOINTS_TO_ALARM = LEAF_MINIMAL.copy(
+    label="LeafWatchdogDatapointsToAlarm",
+    config_input=LEAF_MINIMAL.config_input | {
+        "Watchdog": LEAF_MINIMAL.config_input["Watchdog"] | {
+            "MinutesWithoutConnections": 10,
+            "DatapointsToAlarm": 8,
+        },
+    },
+    expected_output=LEAF_MINIMAL.expected_output | {
+        "Watchdog": LEAF_MINIMAL.expected_output["Watchdog"] | {
+            "DatapointsToAlarm": 8,
+        },
+    },
+)
+# DatapointsToAlarm has to be between 1 and MinutesWithoutConnections:
+LEAF_WATCHDOG_DATAPOINTS_TO_ALARM_ZERO = LEAF_MINIMAL.copy(
+    label="LeafWatchdogDatapointsToAlarmZero",
+    config_input=LEAF_MINIMAL.config_input | {
+        "Watchdog": LEAF_MINIMAL.config_input["Watchdog"] | {
+            "DatapointsToAlarm": 0,
+        },
+    },
+    expected_output=None,
+)
+LEAF_WATCHDOG_DATAPOINTS_TO_ALARM_TOO_HIGH = LEAF_MINIMAL.copy(
+    label="LeafWatchdogDatapointsToAlarmTooHigh",
+    config_input=LEAF_MINIMAL.config_input | {
+        "Watchdog": LEAF_MINIMAL.config_input["Watchdog"] | {
+            # MinutesWithoutConnections defaults to 7:
+            "DatapointsToAlarm": 8,
+        },
+    },
+    expected_output=None,
+)
+
 BASE_CONFIG_LOADED = ConfigInfo(
     label="base-stack-config.yaml",
     loader=load_base_config,
@@ -373,6 +409,10 @@ CONFIGS_VALID = CONFIGS_MINIMAL + CONFIGS_LOADED + LEAF_VOLUMES + [
     LEAF_EC2_CIDR_ALLOWED,
     LEAF_CONTAINER_PORTS,
     LEAF_CONTAINER_ENVIRONMENT,
+    LEAF_WATCHDOG_DATAPOINTS_TO_ALARM,
 ]
 # All invalid configs:
-CONFIGS_INVALID = []
+CONFIGS_INVALID = [
+    LEAF_WATCHDOG_DATAPOINTS_TO_ALARM_ZERO,
+    LEAF_WATCHDOG_DATAPOINTS_TO_ALARM_TOO_HIGH,
+]
