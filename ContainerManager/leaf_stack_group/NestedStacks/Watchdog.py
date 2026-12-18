@@ -106,6 +106,8 @@ class Watchdog(NestedStack):
             alarm_name=f"Container Activity - [{container_id}]",
             alarm_description="Trigger if 0 people are connected for too long",
             evaluation_periods=evaluation_periods,
+            # None means all `evaluation_periods` have to breach:
+            datapoints_to_alarm=watchdog_config["DatapointsToAlarm"],
             threshold=self.threshold,
             comparison_operator=cloudwatch.ComparisonOperator.LESS_THAN_THRESHOLD,
             treat_missing_data=cloudwatch.TreatMissingData.MISSING,

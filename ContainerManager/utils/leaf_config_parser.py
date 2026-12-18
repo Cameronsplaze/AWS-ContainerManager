@@ -128,14 +128,21 @@ def leaf_config_schema(maturity: Maturity) -> Schema:
                 Optional("EfsCacheFileMb", default=None): And(int, lambda mb: mb >= 0),
             }],
         },
-        "Watchdog": {
-            "Threshold": int,
-            # MinutesWithoutConnections: Optional, returns a cdk Duration in minutes.
-            Optional("MinutesWithoutConnections",
-                default=Duration.minutes(7),
-            ): And(int, Use(Duration.minutes)),
-            Optional("InstanceLeftUp", default=leaf_instanceLeftUp_defaults): leaf_instanceLeftUp_config,
-        },
+        "Watchdog": And(
+            {
+                "Threshold": int,
+                # MinutesWithoutConnections: Optional, returns a cdk Duration in minutes.
+                Optional("MinutesWithoutConnections",
+                    default=Duration.minutes(7),
+                ): And(int, Use(Duration.minutes)),
+                # Default=None, ALL the minutes have to be below the threshold.
+                Optional("DatapointsToAlarm", default=None): And(int, lambda points: points >= 1),
+                Optional("InstanceLeftUp", default=leaf_instanceLeftUp_defaults): leaf_instanceLeftUp_config,
+            },
+            # Can't need more datapoints than there are minutes to check:
+            lambda watchdog: watchdog["DatapointsToAlarm"] is None
+                or watchdog["DatapointsToAlarm"] <= watchdog["MinutesWithoutConnections"].to_minutes(),
+        ),
         Optional("AlertSubscription", default={}): sns_schema,
         Optional("Dashboard", default=leaf_dashboard_defaults): leaf_dashboard_config,
     })
