@@ -210,6 +210,18 @@ Everything goes inside a single S3 bucket behind the scenes. It has `Intelligent
      MinutesWithoutConnections: 10
    ```
 
+### `Watchdog.DatapointsToAlarm`
+
+- (`int`, Optional, default=`None`): How many of the [MinutesWithoutConnections](#watchdogminuteswithoutconnections) minutes have to be below the [threshold](#watchdogthreshold) before shutting down. By default it's all of them, so a single minute of traffic resets the count. Lower it if the container gets random short spikes of traffic while nobody is connected. Must be between `1` and `MinutesWithoutConnections`. (AWS docs: [datapointsToAlarm](https://docs.aws.amazon.com/cdk/api/v2/docs/aws-cdk-lib.aws_cloudwatch.Alarm.html#datapointstoalarm))
+
+   ```yaml
+   Watchdog:
+     Threshold: 220
+     # Shut down if 8 out of the last 10 minutes were below the threshold:
+     MinutesWithoutConnections: 10
+     DatapointsToAlarm: 8
+   ```
+
 ### `Watchdog.InstanceLeftUp`
 
 - (`dict`, Optional): Config options for what to do if the instance is left up for a long time.

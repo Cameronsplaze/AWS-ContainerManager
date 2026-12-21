@@ -134,6 +134,8 @@ def leaf_config_schema(maturity: Maturity) -> Schema:
             Optional("MinutesWithoutConnections",
                 default=Duration.minutes(7),
             ): And(int, Use(Duration.minutes)),
+            # DatapointsToAlarm: Optional, default=None means ALL the minutes have to be below the threshold.
+            Optional("DatapointsToAlarm", default=None): And(int, lambda points: points >= 1),
             Optional("InstanceLeftUp", default=leaf_instanceLeftUp_defaults): leaf_instanceLeftUp_config,
         },
         Optional("AlertSubscription", default={}): sns_schema,
