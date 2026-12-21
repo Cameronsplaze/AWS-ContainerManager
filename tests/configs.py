@@ -348,7 +348,7 @@ LEAF_WATCHDOG_DATAPOINTS_TO_ALARM = LEAF_MINIMAL.copy(
         },
     },
 )
-# DatapointsToAlarm has to be between 1 and MinutesWithoutConnections:
+# DatapointsToAlarm has to be at least 1:
 LEAF_WATCHDOG_DATAPOINTS_TO_ALARM_ZERO = LEAF_MINIMAL.copy(
     label="LeafWatchdogDatapointsToAlarmZero",
     config_input=LEAF_MINIMAL.config_input | {
@@ -358,6 +358,7 @@ LEAF_WATCHDOG_DATAPOINTS_TO_ALARM_ZERO = LEAF_MINIMAL.copy(
     },
     expected_output=None,
 )
+# Parses, but can't be more than MinutesWithoutConnections (checked when the Watchdog stack is built):
 LEAF_WATCHDOG_DATAPOINTS_TO_ALARM_TOO_HIGH = LEAF_MINIMAL.copy(
     label="LeafWatchdogDatapointsToAlarmTooHigh",
     config_input=LEAF_MINIMAL.config_input | {
@@ -414,5 +415,4 @@ CONFIGS_VALID = CONFIGS_MINIMAL + CONFIGS_LOADED + LEAF_VOLUMES + [
 # All invalid configs:
 CONFIGS_INVALID = [
     LEAF_WATCHDOG_DATAPOINTS_TO_ALARM_ZERO,
-    LEAF_WATCHDOG_DATAPOINTS_TO_ALARM_TOO_HIGH,
 ]

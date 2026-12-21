@@ -100,6 +100,10 @@ class Watchdog(NestedStack):
         #       Total Duration = Number of Periods * Period length... so
         #       Number of Periods = Total Duration / Period length
         evaluation_periods = int(watchdog_config["MinutesWithoutConnections"].to_minutes() / self.watchdog_traffic_metric.period.to_minutes())
+        # CDK doesn't check this itself, and the deploy would fail on it:
+        datapoints_to_alarm = watchdog_config["DatapointsToAlarm"]
+        if datapoints_to_alarm is not None and datapoints_to_alarm > evaluation_periods:
+            raise ValueError(f"Watchdog.DatapointsToAlarm ({datapoints_to_alarm}) can't be more than Watchdog.MinutesWithoutConnections ({evaluation_periods}).")
         self.alarm_container_activity = self.watchdog_traffic_metric.create_alarm(
             self,
             "AlarmContainerActivity",
@@ -107,7 +111,7 @@ class Watchdog(NestedStack):
             alarm_description="Trigger if 0 people are connected for too long",
             evaluation_periods=evaluation_periods,
             # None means all `evaluation_periods` have to breach:
-            datapoints_to_alarm=watchdog_config["DatapointsToAlarm"],
+            datapoints_to_alarm=datapoints_to_alarm,
             threshold=self.threshold,
             comparison_operator=cloudwatch.ComparisonOperator.LESS_THAN_THRESHOLD,
             treat_missing_data=cloudwatch.TreatMissingData.MISSING,

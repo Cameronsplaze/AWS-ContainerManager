@@ -2,7 +2,11 @@ import pytest
 
 from aws_cdk.assertions import Match
 
-from tests.configs import LEAF_MINIMAL, LEAF_WATCHDOG_DATAPOINTS_TO_ALARM
+from tests.configs import (
+    LEAF_MINIMAL,
+    LEAF_WATCHDOG_DATAPOINTS_TO_ALARM,
+    LEAF_WATCHDOG_DATAPOINTS_TO_ALARM_TOO_HIGH,
+)
 
 
 ## Hangs off `leaf_config`, which the tests below parametrize:
@@ -32,3 +36,8 @@ def test_container_activity_alarm_datapoints_to_alarm(app):
     alarm = get_container_activity_alarm(app)
     assert alarm["EvaluationPeriods"] == 10
     assert alarm["DatapointsToAlarm"] == 8
+
+def test_container_activity_alarm_datapoints_too_high(cdk_app):
+    """ Can't need more datapoints than there are minutes to check. """
+    with pytest.raises(ValueError, match="DatapointsToAlarm"):
+        cdk_app(leaf_config=LEAF_WATCHDOG_DATAPOINTS_TO_ALARM_TOO_HIGH)
