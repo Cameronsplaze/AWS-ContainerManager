@@ -349,3 +349,24 @@ In each directory has a `README.md` that explains what's in that directory. The 
 ### Develop with Multiple Maturities
 
 I made a [maturity key](#maturity) when deploying to specifically help developers. There's a few other nice commands in [the Makefile](#makefile-commands) too to help out!
+
+### Optional Session Manager access
+
+Set `Ec2.SessionManager: true` in the leaf configuration. This adds
+AmazonSSMManagedInstanceCore to the instance role. Check that the SSM agent
+is running on the ECS AL2023 AMI and can reach the regional SSM endpoints
+over HTTPS. Install AWS CLI and the Session Manager plugin locally. Use the
+stack account and region with permission to describe EC2 instances, start
+sessions on that instance and open the data channel.
+
+Run `python3 session.py game.example.org` for a keyless shell. The name must
+resolve directly to the instance's public IPv4 address. For OpenSSH and SFTP,
+keep sshd running and use your existing SSH key with this ~/.ssh/config entry:
+
+    Host game.example.org
+        User ec2-user
+        ProxyCommand python3 /absolute/path/session.py %h --ssh %p
+
+Test both shell and file transfers before setting `SshCidrAllowed: []` under
+Ec2 and redeploying to close public SSH ingress. Check other port mappings
+also exclude 22. Session Manager does not replace SSH key authentication for SFTP.
