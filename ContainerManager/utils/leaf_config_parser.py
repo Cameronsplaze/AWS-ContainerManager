@@ -53,6 +53,7 @@ def leaf_config_schema(maturity: Maturity) -> Schema:
         "Ec2": And(
             {
                 "InstanceType": Use(str.lower),
+                Optional("SessionManager", default=False): bool,
                 # List of CIDR's allowed to SSH into the instance
                 Optional("SshCidrAllowed", default=["0.0.0.0/0"]): [
                     Use(lambda cidr: str(ipaddress.ip_network(cidr, strict=False))),
@@ -67,6 +68,7 @@ def leaf_config_schema(maturity: Maturity) -> Schema:
             # (Keep "SshCidrAllowed" around too, it doesn't come from this boto3 call):
             Use(lambda info: get_ec2_client().describe_instance_types(
                 InstanceTypes=[info["InstanceType"]])["InstanceTypes"][0] | {
+                    "SessionManager": info["SessionManager"],
                     "SshCidrAllowed": info["SshCidrAllowed"],
                     "GameCidrAllowed": info["GameCidrAllowed"],
                 },

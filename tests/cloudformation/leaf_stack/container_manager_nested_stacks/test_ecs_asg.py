@@ -78,3 +78,20 @@ class TestEcsAsg():
             "AWS::IAM::Policy",
             ec2_policy_properties,
         )
+
+
+def test_session_manager_opt_in(cdk_app, minimal_app):
+    from tests.configs import LEAF_MINIMAL
+
+    options = LEAF_MINIMAL.config_input["Ec2"] | {
+        "SessionManager": True, "SshCidrAllowed": [],
+    }
+    config = LEAF_MINIMAL.copy(config_input=LEAF_MINIMAL.config_input | {"Ec2": options})
+    app = cdk_app(leaf_config=config)
+    for stack, enabled in [(minimal_app, False), (app, True)]:
+        roles = stack.container_manager_ecs_asg_template.find_resources("AWS::IAM::Role")
+        assert ("AmazonSSMManagedInstanceCore" in str(roles)) == enabled
+    groups = app.container_manager_sg_template.find_resources("AWS::EC2::SecurityGroup")
+    for group in groups.values():
+        for rule in group["Properties"].get("SecurityGroupIngress", []):
+            assert rule.get("FromPort") != 22
